@@ -1,0 +1,9 @@
+{
+  "id": "996e55fa-41a0-46ef-9cbc-f71d01af0dc0",
+  "name": "Nesso N1 Bar Graph",
+  "description": "Animate colored bars and peak markers on the Arduino Nesso N1 onboard display. Change the palette or feed sensor readings into the plotted heights.",
+  "boards": [
+    "m5stack/nesso-n1"
+  ],
+  "upstream": "https://github.com/m5stack/M5GFX/blob/28d47949bdc84f30881623476f555398e2194313/examples/Basic/BarGraph/BarGraph.ino"
+}
