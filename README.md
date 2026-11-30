@@ -8,11 +8,12 @@ EspHub projects and firmware examples for **Arduino Nesso N1** (`m5stack/nesso-n
 |---|---|---|---|---|
 | `m5stack/nesso-n1` | Arduino Nesso N1 | `esp32c6` | 16 MB (Quad) | `23` |
 
-## Projects
+## Projects (0)
+
+No native ESP-IDF projects yet. Arduino and UiFlow example ports are not carried in this repository; projects added here are native ESP-IDF apps that pull upstream code through FetchContent with minimal patches.
 
 | Slug | Name | Boards | EspHub Project ID |
 |---|---|---|---|
-| `bar-graph` | Nesso N1 Bar Graph | `m5stack/nesso-n1` | `996e55fa-41a0-46ef-9cbc-f71d01af0dc0` |
 
 ## Local Validation & Build
 
