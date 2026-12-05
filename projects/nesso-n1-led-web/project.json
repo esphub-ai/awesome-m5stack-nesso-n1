@@ -1,0 +1,28 @@
+{
+  "id": "7f29cdef-c81a-46e9-930f-be7e05041574",
+  "name": "Nesso N1 LED Web",
+  "description": "Turn the Arduino Nesso N1 into a lamp you control from its keys, a web page or EspHub. The Nesso N1's only programmable LED is a green on/off LED behind an I/O expander, so the 1.14\" screen is the lamp: it shows the effect (Rainbow, Breathe, Solid, Blink, Candle, Off) in the chosen color and brightness, and the green LED blinks in step with the effect. Click KEY1 for the next effect, hold it for the next color, and click KEY2 for the next brightness. The screen also shows the settings and the web address. The web page sets the effect, color and brightness on the LAN at http://<device-ip>/ or from anywhere at https://<device-slug>.esphub.sh through the EspHub tunnel, signed in with the EspHub account that owns the device, and shows key presses within 2 s. EspHub messages (devices_send) and the led console command do the same. Settings survive a restart. Wi-Fi uses the networks saved in EspHub.",
+  "boards": [
+    "m5stack/nesso-n1"
+  ],
+  "author_id": "esphub",
+  "tags": [
+    "display",
+    "interactive"
+  ],
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    },
+    {
+      "file": "images/web.png"
+    },
+    {
+      "file": "images/solid.png"
+    },
+    {
+      "file": "images/candle.png"
+    }
+  ]
+}
