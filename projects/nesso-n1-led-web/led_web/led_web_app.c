@@ -10,7 +10,9 @@
 #include "cJSON.h"
 #include "eh_agent.h"
 #include "esp_event.h"
+#include "esp_heap_caps.h"
 #include "esp_http_server.h"
+#include "esp_system.h"
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "esp_timer.h"
@@ -339,7 +341,8 @@ static void on_got_ip(void *arg, esp_event_base_t base, int32_t id, void *data)
     const ip_event_got_ip_t *event = data;
     char ip[16], payload[64];
     snprintf(ip, sizeof(ip), IPSTR, IP2STR(&event->ip_info.ip));
-    ESP_LOGI(TAG, "Web page: http://%s/", ip);
+    ESP_LOGI(TAG, "Web page: http://%s/ (free heap %u bytes, largest block %u)", ip,
+             (unsigned)esp_get_free_heap_size(), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
     snprintf(payload, sizeof(payload), "{\"url\":\"http://%s/\"}", ip);
     eh_event("web_ready", payload);
 }

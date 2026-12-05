@@ -17,7 +17,10 @@ static const char *TAG = "led_board";
 static bool s_ready;
 static bool s_led_known;
 static bool s_led_on;
-static LGFX_Sprite *s_frame;  // Whole screen, so updates never flicker
+// Only the animated lamp goes through a frame buffer (21.6 KB), so it never flickers.
+// A whole-screen buffer would take 65 KB of the ESP32-C6's RAM, which Wi-Fi, TLS and
+// the esphub.sh tunnel need; the text redraws straight to the screen when it changes.
+static LGFX_Sprite *s_lamp;
 static led_ui_status_t s_shown;
 static bool s_drawn;
 
@@ -32,13 +35,14 @@ bool led_board_init(void)
     M5.Display.fillScreen(TFT_BLACK);
     led_board_green_led(false);
 
-    s_frame = new LGFX_Sprite(&M5.Display);
-    s_frame->setColorDepth(16);
-    if (!s_frame->createSprite(LED_UI_WIDTH, LED_UI_HEIGHT)) {
-        // Draw straight to the display instead; parts may flicker while they redraw.
-        ESP_LOGE(TAG, "No RAM for the %dx%d frame buffer", LED_UI_WIDTH, LED_UI_HEIGHT);
-        delete s_frame;
-        s_frame = nullptr;
+    // The lamp sprite's origin is the screen's: LED_UI_LAMP_X and LED_UI_LAMP_Y are 0.
+    s_lamp = new LGFX_Sprite(&M5.Display);
+    s_lamp->setColorDepth(16);
+    if (!s_lamp->createSprite(LED_UI_LAMP_W, LED_UI_LAMP_H)) {
+        // Draw straight to the display instead; the lamp may flicker while it redraws.
+        ESP_LOGE(TAG, "No RAM for the %dx%d lamp buffer", LED_UI_LAMP_W, LED_UI_LAMP_H);
+        delete s_lamp;
+        s_lamp = nullptr;
     }
     return true;
 }
@@ -70,14 +74,17 @@ void led_board_draw(const led_ui_status_t *status, bool full)
     bool lamp = full || led_ui_lamp_changed(status, &s_shown);
     if (!info && !lamp) return;
 
-    lgfx::LovyanGFX &target = s_frame ? static_cast<lgfx::LovyanGFX &>(*s_frame) : M5.Display;
-    if (lamp) led_ui_draw_lamp(target, *status);
-    if (info) led_ui_draw_info(target, *status);
-    if (s_frame) {
-        if (!info) M5.Display.setClipRect(LED_UI_LAMP_X, LED_UI_LAMP_Y, LED_UI_LAMP_W, LED_UI_LAMP_H);
-        s_frame->pushSprite(0, 0);
-        M5.Display.clearClipRect();
+    M5.Display.startWrite();
+    if (lamp) {
+        if (s_lamp) {
+            led_ui_draw_lamp(*s_lamp, *status);
+            s_lamp->pushSprite(LED_UI_LAMP_X, LED_UI_LAMP_Y);
+        } else {
+            led_ui_draw_lamp(M5.Display, *status);
+        }
     }
+    if (info) led_ui_draw_info(M5.Display, *status);
+    M5.Display.endWrite();
     s_shown = *status;
     s_drawn = true;
 }
